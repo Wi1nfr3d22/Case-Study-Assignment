@@ -1,0 +1,279 @@
+26th June, 2026.
+WINFRED NANA KWASI ASANTEY
+06752028
+Case Study 2 - Individual Work
+
+
+1) Creating the database
+MariaDB [(none)]> CREATE DATABASE PROJECT;
+Query OK, 1 row affected (0.002 sec)
+
+2) Using the database
+MariaDB [(none)]> USE PROJECT;
+Database changed
+
+3) The Department Table
+MariaDB [PROJECT]> CREATE TABLE DEPARTMENT
+    -> (
+    ->     deptNo INT PRIMARY KEY,
+    ->     deptName VARCHAR(50) NOT NULL,
+    ->     mgrEmpNo VARCHAR(10)
+    -> );
+Query OK, 0 rows affected (0.044 sec)
+
+4) The Employee Table
+MariaDB [PROJECT]> CREATE TABLE EMPLOYEE
+    -> (
+    ->     empNo VARCHAR(10) PRIMARY KEY,
+    ->     fName VARCHAR(30) NOT NULL,
+    ->     lName VARCHAR(30) NOT NULL,
+    ->     address VARCHAR(100),
+    ->     DOB DATE,
+    ->     deptNo INT);
+
+5) Adding the department manager foreign key
+MariaDB [PROJECT]> ALTER TABLE DEPARTMENT
+    -> ADD CONSTRAINT FK_DEPT_MANAGER
+    -> FOREIGN KEY (mgrEmpNo)
+    -> REFERENCES EMPLOYEE(empNo);
+Query OK, 0 rows affected (0.183 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+6) The Project Table
+MariaDB [PROJECT]> CREATE TABLE PROJECT
+    -> (
+    ->     projNo VARCHAR(10) PRIMARY KEY,
+    ->     projName VARCHAR(50) NOT NULL,
+    ->     deptNo INT NOT NULL,
+    ->
+    ->     FOREIGN KEY (deptNo)
+    ->     REFERENCES DEPARTMENT(deptNo)
+    -> );
+Query OK, 0 rows affected (0.045 sec)
+
+7) The Workson Table
+MariaDB [PROJECT]> CREATE TABLE WORKSON (
+    ->     empNo VARCHAR(10),
+    ->     projNo VARCHAR(10),
+    ->     dateWorked DATE,
+    ->     hoursWorked INT CHECK (hoursWorked BETWEEN 0 AND 40),
+    ->     PRIMARY KEY (empNo, projNo, dateWorked),
+    ->     FOREIGN KEY (empNo) REFERENCES EMPLOYEE(empNo),
+    ->     FOREIGN KEY (projNo) REFERENCES PROJECT(projNo)
+    -> );
+Query OK, 0 rows affected (0.047 sec)
+
+INSERTING VALUES:
+8) MariaDB [PROJECT]> INSERT INTO DEPARTMENT (deptNo, deptName, mgrEmpNo)
+    -> VALUES
+    -> (1, 'Human Resources', NULL),
+    -> (2, 'Information Technology', NULL),
+    -> (3, 'Finance', NULL),
+    -> (4, 'Marketing', NULL);
+Query OK, 4 rows affected (0.042 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+9) MariaDB [PROJECT]> INSERT INTO EMPLOYEE
+    -> (empNo, fName, lName, address, DOB, sex, position, deptNo)
+    -> VALUES
+    -> ('E001','Alice','Mensah','Accra','1992-05-10','F','Manager',2),
+    -> ('E002','Kwame','Asante','Kumasi','1995-08-12','M','Software Developer',2),
+    -> ('E003','Linda','Owusu','Takoradi','1991-11-20','F','Manager',1),
+    -> ('E004','Michael','Boateng','Cape Coast','1996-02-18','M','Analyst',3),
+    -> ('E005','Sarah','Agyeman','Tema','1994-09-30','F','Team Leader',2),
+    -> ('E006','Daniel','Osei','Sunyani','1993-07-05','M','Software Developer',2),
+    -> ('E007','Grace','Adjei','Ho','1990-01-22','F','Manager',4),
+    -> ('E008','John','Kusi','Tamale','1997-12-14','M','Analyst',3);
+Query OK, 8 rows affected (0.038 sec)
+Records: 8  Duplicates: 0  Warnings: 0
+
+10) Assigning Managers to Department
+MariaDB [PROJECT]> UPDATE DEPARTMENT
+    -> SET mgrEmpNo='E003'
+    -> WHERE deptNo=1;
+Query OK, 1 row affected (0.034 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [PROJECT]>
+MariaDB [PROJECT]> UPDATE DEPARTMENT
+    -> SET mgrEmpNo='E001'
+    -> WHERE deptNo=2;
+Query OK, 1 row affected (0.003 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [PROJECT]>
+MariaDB [PROJECT]> UPDATE DEPARTMENT
+    -> SET mgrEmpNo='E004'
+    -> WHERE deptNo=3;
+Query OK, 1 row affected (0.002 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [PROJECT]>
+MariaDB [PROJECT]> UPDATE DEPARTMENT
+    -> SET mgrEmpNo='E007'
+    -> WHERE deptNo=4;
+Query OK, 1 row affected (0.032 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+11) MariaDB [PROJECT]> INSERT INTO PROJECT
+    -> (projNo, projName, deptNo)
+    -> VALUES
+    -> ('P101','Payroll System',1),
+    -> ('P102','Student Portal',2),
+    -> ('P103','Banking App',2),
+    -> ('P104','Budget Analysis',3),
+    -> ('P105','Online Marketing',4);
+Query OK, 5 rows affected (0.034 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+12) MariaDB [PROJECT]> INSERT INTO WORKSON
+    -> (empNo, projNo, dateWorked, hoursWorked)
+    -> VALUES
+    -> ('E001','P102','2026-06-01',8),
+    -> ('E001','P103','2026-06-02',6),
+    ->
+    -> ('E002','P102','2026-06-01',8),
+    -> ('E002','P103','2026-06-03',7),
+    ->
+    -> ('E003','P101','2026-06-01',8),
+    ->
+    -> ('E004','P104','2026-06-04',8),
+    ->
+    -> ('E005','P102','2026-06-02',6),
+    ->
+    -> ('E006','P103','2026-06-05',8),
+    ->
+    -> ('E007','P105','2026-06-06',8),
+    ->
+    -> ('E008','P104','2026-06-07',7);
+Query OK, 10 rows affected (0.034 sec)
+Records: 10  Duplicates: 0  Warnings: 0
+
+
+CREATE VIEWS
+13) MariaDB [PROJECT]> CREATE VIEW FemaleManagerProjects AS
+    -> SELECT
+    ->     p.projNo,
+    ->     p.projName,
+    ->     d.deptNo,
+    ->     d.deptName,
+    ->     e.empNo AS managerNo,
+    ->     e.fName,
+    ->     e.lName
+    -> FROM PROJECT p
+    -> JOIN DEPARTMENT d
+    ->     ON p.deptNo = d.deptNo
+    -> JOIN EMPLOYEE e
+    ->     ON d.mgrEmpNo = e.empNo
+    -> WHERE e.sex = 'F'
+    -> ORDER BY p.projNo;
+Query OK, 0 rows affected (0.039 sec)
+
+MariaDB [PROJECT]> SELECT * FROM FemaleManagerProjects;
++--------+------------------+--------+------------------------+-----------+-------+--------+
+| projNo | projName         | deptNo | deptName               | managerNo | fName | lName  |
++--------+------------------+--------+------------------------+-----------+-------+--------+
+| P101   | Payroll System   |      1 | Human Resources        | E003      | Linda | Owusu  |
+| P102   | Student Portal   |      2 | Information Technology | E001      | Alice | Mensah |
+| P103   | Banking App      |      2 | Information Technology | E001      | Alice | Mensah |
+| P105   | Online Marketing |      4 | Marketing              | E007      | Grace | Adjei  |
++--------+------------------+--------+------------------------+-----------+-------+--------+
+4 rows in set (0.003 sec)
+
+14) MariaDB [PROJECT]> CREATE VIEW EmployeeProjectHours AS
+    -> SELECT
+    ->     e.empNo,
+    ->     e.fName,
+    ->     e.lName,
+    ->     p.projName,
+    ->     w.hoursWorked
+    -> FROM EMPLOYEE e
+    -> JOIN WORKSON w
+    ->     ON e.empNo = w.empNo
+    -> JOIN PROJECT p
+    ->     ON w.projNo = p.projNo;
+Query OK, 0 rows affected (0.042 sec)
+
+MariaDB [PROJECT]> SELECT * FROM EmployeeProjectHours;
++-------+---------+---------+------------------+-------------+
+| empNo | fName   | lName   | projName         | hoursWorked |
++-------+---------+---------+------------------+-------------+
+| E003  | Linda   | Owusu   | Payroll System   |           8 |
+| E001  | Alice   | Mensah  | Student Portal   |           8 |
+| E002  | Kwame   | Asante  | Student Portal   |           8 |
+| E005  | Sarah   | Agyeman | Student Portal   |           6 |
+| E001  | Alice   | Mensah  | Banking App      |           6 |
+| E002  | Kwame   | Asante  | Banking App      |           7 |
+| E006  | Daniel  | Osei    | Banking App      |           8 |
+| E004  | Michael | Boateng | Budget Analysis  |           8 |
+| E008  | John    | Kusi    | Budget Analysis  |           7 |
+| E007  | Grace   | Adjei   | Online Marketing |           8 |
++-------+---------+---------+------------------+-------------+
+10 rows in set (0.003 sec)
+
+15) MariaDB [PROJECT]> CREATE VIEW EmpProject(empNo, projNo, totalHours)
+    -> AS
+    -> SELECT
+    ->     w.empNo,
+    ->     w.projNo,
+    ->     SUM(w.hoursWorked) AS totalHours
+    -> FROM WORKSON w
+    -> GROUP BY w.empNo, w.projNo;
+Query OK, 0 rows affected (0.041 sec)
+
+MariaDB [PROJECT]> SELECT *
+    -> FROM EmpProject;
++-------+--------+------------+
+| empNo | projNo | totalHours |
++-------+--------+------------+
+| E001  | P102   |          8 |
+| E001  | P103   |          6 |
+| E002  | P102   |          8 |
+| E002  | P103   |          7 |
+| E003  | P101   |          8 |
+| E004  | P104   |          8 |
+| E005  | P102   |          6 |
+| E006  | P103   |          8 |
+| E007  | P105   |          8 |
+| E008  | P104   |          7 |
++-------+--------+------------+
+10 rows in set (0.003 sec)
+
+16) MariaDB [PROJECT]> SELECT projNo
+    -> FROM EmpProject
+    -> WHERE projNo = 'P102';
++--------+
+| projNo |
++--------+
+| P102   |
+| P102   |
+| P102   |
++--------+
+3 rows in set (0.001 sec)
+
+17) MariaDB [PROJECT]> SELECT COUNT(projNo)
+    -> FROM EmpProject
+    -> WHERE empNo = 'E001';
++---------------+
+| COUNT(projNo) |
++---------------+
+|             2 |
++---------------+
+1 row in set (0.001 sec)
+
+18) MariaDB [PROJECT]> SELECT empNo, totalHours
+    -> FROM EmpProject
+    -> GROUP BY empNo;
++-------+------------+
+| empNo | totalHours |
++-------+------------+
+| E001  |          8 |
+| E002  |          8 |
+| E003  |          8 |
+| E004  |          8 |
+| E005  |          6 |
+| E006  |          8 |
+| E007  |          8 |
+| E008  |          7 |
++-------+------------+
+8 rows in set (0.001 sec)
